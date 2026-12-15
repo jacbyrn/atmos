@@ -56,12 +56,12 @@ end
 
 function A.start_rec()
   Smear.start_rec(A)
-  if params:get("recording")~=1 then params:set("recording",1,true) end
+  if params:get("atmos_recording")~=1 then params:set("atmos_recording",1,true) end
 end
 
 function A.stop_rec()
   Smear.stop_rec(A)
-  if params:get("recording")~=0 then params:set("recording",0,true) end
+  if params:get("atmos_recording")~=0 then params:set("atmos_recording",0,true) end
 end
 
 function A.undo()
@@ -104,76 +104,76 @@ function set_wash(v)
 end
 
 local function add_params()
-  params:add_separator("atmos")
+  params:add_separator("atmos_sep_main","atmos")
 
-  params:add{type="binary",id="recording",name="record",behavior="toggle",allow_pmap=true,
+  params:add{type="binary",id="atmos_recording",name="record",behavior="toggle",allow_pmap=true,
     action=function(v)
     if not A.ready then return end
     if v==1 then Smear.start_rec(A) else Smear.stop_rec(A) end
   end}
-  params:add_taper("master","level",0,1,1,0)
-  params:set_action("master",p_set("master"))
-  params:add_option("harmony","harmony",Harmony.names(),4)
-  params:set_action("harmony",function(v) A.p.harmony=v if A.voice then Smear.retune(A) end end)
-  params:add_number("root","key",24,72,48,function(p) return MusicUtil.note_num_to_name(p:get(),true) end)
-  params:set_action("root",p_set("root"))
-  params:add_number("wander","pitch wander",0,3,0)
-  params:set_action("wander",p_set("wander"))
-  params:add_control("warp","tape warp",controlspec.new(0,40,"lin",0.5,8,"cents"))
-  params:set_action("warp",p_set("warp"))
+  params:add_taper("atmos_master","level",0,1,1,0)
+  params:set_action("atmos_master",p_set("master"))
+  params:add_option("atmos_harmony","harmony",Harmony.names(),4)
+  params:set_action("atmos_harmony",function(v) A.p.harmony=v if A.voice then Smear.retune(A) end end)
+  params:add_number("atmos_root","key",24,72,48,function(p) return MusicUtil.note_num_to_name(p:get(),true) end)
+  params:set_action("atmos_root",p_set("root"))
+  params:add_number("atmos_wander","pitch wander",0,3,0)
+  params:set_action("atmos_wander",p_set("wander"))
+  params:add_control("atmos_warp","tape warp",controlspec.new(0,40,"lin",0.5,8,"cents"))
+  params:set_action("atmos_warp",p_set("warp"))
 
-  params:add_separator("tone")
-  params:add_control("tone","tone",controlspec.new(100,20000,"exp",0,5000,"Hz"),Formatters.format_freq)
-  params:set_action("tone",p_set("tone"))
-  params:add_control("drift","tone drift",controlspec.new(0,2,"lin",0.05,0.5,"oct"))
-  params:set_action("drift",p_set("drift"))
-  params:add_control("reso","resonance",controlspec.new(0.1,1,"lin",0,0.5,""))
-  params:set_action("reso",function(v) for i=1,6 do softcut.post_filter_rq(i,v) end end)
-  params:add_control("wash","wash (reverb)",controlspec.new(0,1,"lin",0.01,0.15,""))
-  params:set_action("wash",function(v)
+  params:add_separator("atmos_sep_tone","tone")
+  params:add_control("atmos_tone","tone",controlspec.new(100,20000,"exp",0,5000,"Hz"),Formatters.format_freq)
+  params:set_action("atmos_tone",p_set("tone"))
+  params:add_control("atmos_drift","tone drift",controlspec.new(0,2,"lin",0.05,0.5,"oct"))
+  params:set_action("atmos_drift",p_set("drift"))
+  params:add_control("atmos_reso","resonance",controlspec.new(0.1,1,"lin",0,0.5,""))
+  params:set_action("atmos_reso",function(v) for i=1,6 do softcut.post_filter_rq(i,v) end end)
+  params:add_control("atmos_wash","wash (reverb)",controlspec.new(0,1,"lin",0.01,0.15,""))
+  params:set_action("atmos_wash",function(v)
     A.p.wash=v
     if not A.ready then return end
     set_wash(v)
   end)
 
-  params:add_separator("motion")
-  params:add_control("movement","movement",controlspec.new(0.25,4,"exp",0,1,"x"))
-  params:set_action("movement",p_set("movement"))
-  params:add_option("sync","clock sync",{"off","on"},1)
-  params:set_action("sync",function(v) A.p.sync=(v==2) end)
-  params:add_control("glide","glide",controlspec.new(0,10,"lin",0.01,1,"s"))
-  params:set_action("glide",function(v) A.p.glide=v if A.voice then Smear.update_slews(A) end end)
-  params:add_control("level_slew","level slew",controlspec.new(0,10,"lin",0.01,1,"s"))
-  params:set_action("level_slew",function(v) A.p.level_slew=v if A.voice then Smear.update_slews(A) end end)
+  params:add_separator("atmos_sep_motion","motion")
+  params:add_control("atmos_movement","movement",controlspec.new(0.25,4,"exp",0,1,"x"))
+  params:set_action("atmos_movement",p_set("movement"))
+  params:add_option("atmos_sync","clock sync",{"off","on"},1)
+  params:set_action("atmos_sync",function(v) A.p.sync=(v==2) end)
+  params:add_control("atmos_glide","glide",controlspec.new(0,10,"lin",0.01,1,"s"))
+  params:set_action("atmos_glide",function(v) A.p.glide=v if A.voice then Smear.update_slews(A) end end)
+  params:add_control("atmos_level_slew","level slew",controlspec.new(0,10,"lin",0.01,1,"s"))
+  params:set_action("atmos_level_slew",function(v) A.p.level_slew=v if A.voice then Smear.update_slews(A) end end)
 
-  params:add_separator("record")
-  params:add_taper("rec_level","rec level",0,1,1,0)
-  params:set_action("rec_level",function(v) A.p.rec_level=v softcut.rec_level(1,v) end)
-  params:add_taper("overdub","overdub (pre level)",0,1,1,0)
-  params:set_action("overdub",function(v) A.p.overdub=v softcut.pre_level(1,v) end)
-  params:add{type="binary",id="clear",name="clear buffer",behavior="trigger",allow_pmap=true,
+  params:add_separator("atmos_sep_record","record")
+  params:add_taper("atmos_rec_level","rec level",0,1,1,0)
+  params:set_action("atmos_rec_level",function(v) A.p.rec_level=v softcut.rec_level(1,v) end)
+  params:add_taper("atmos_overdub","overdub (pre level)",0,1,1,0)
+  params:set_action("atmos_overdub",function(v) A.p.overdub=v softcut.pre_level(1,v) end)
+  params:add{type="binary",id="atmos_clear",name="clear buffer",behavior="trigger",allow_pmap=true,
     action=function() if A.ready then A.clear() end end}
-  params:add_file("import1","load sample to A")
-  params:set_action("import1",function(f) Smear.import(A,f,1) end)
-  params:add_file("import2","load sample to B")
-  params:set_action("import2",function(f) Smear.import(A,f,2) end)
-  params:add{type="binary",id="bounce",name="bounce to wav",behavior="trigger",allow_pmap=true,
+  params:add_file("atmos_import1","load sample to A")
+  params:set_action("atmos_import1",function(f) Smear.import(A,f,1) end)
+  params:add_file("atmos_import2","load sample to B")
+  params:set_action("atmos_import2",function(f) Smear.import(A,f,2) end)
+  params:add{type="binary",id="atmos_bounce",name="bounce to wav",behavior="trigger",allow_pmap=true,
     action=function() if A.ready then Outs.bounce_toggle(A) end end}
 
-  params:add_group("crow + just friends",8)
+  params:add_group("atmos_crow_group","crow + just friends",8)
   A.p.crow_src={1,1,1,1}
   for o=1,4 do
-    params:add_option("crow"..o,"crow out "..o,Outs.crow_sources,1)
-    params:set_action("crow"..o,function(v) A.p.crow_src[o]=v end)
+    params:add_option("atmos_crow"..o,"crow out "..o,Outs.crow_sources,1)
+    params:set_action("atmos_crow"..o,function(v) A.p.crow_src[o]=v end)
   end
-  params:add_control("crow_range","crow range",controlspec.new(1,10,"lin",0.5,5,"v"))
-  params:set_action("crow_range",p_set("crow_range"))
-  params:add_control("crow_slew","crow slew",controlspec.new(0,2,"lin",0.01,0.1,"s"))
-  params:set_action("crow_slew",p_set("crow_slew"))
-  params:add_option("jf","just friends",{"off","on"},1)
-  params:set_action("jf",function(v) A.p.jf=(v==2) Outs.jf_mode(A) end)
-  params:add_control("jf_level","jf velocity",controlspec.new(0.5,8,"lin",0.1,3,"v"))
-  params:set_action("jf_level",p_set("jf_level"))
+  params:add_control("atmos_crow_range","crow range",controlspec.new(1,10,"lin",0.5,5,"v"))
+  params:set_action("atmos_crow_range",p_set("crow_range"))
+  params:add_control("atmos_crow_slew","crow slew",controlspec.new(0,2,"lin",0.01,0.1,"s"))
+  params:set_action("atmos_crow_slew",p_set("crow_slew"))
+  params:add_option("atmos_jf","just friends",{"off","on"},1)
+  params:set_action("atmos_jf",function(v) A.p.jf=(v==2) Outs.jf_mode(A) end)
+  params:add_control("atmos_jf_level","jf velocity",controlspec.new(0.5,8,"lin",0.1,3,"v"))
+  params:set_action("atmos_jf_level",p_set("jf_level"))
 end
 
 ----------------------------------------------------------
@@ -238,20 +238,20 @@ end
 function enc(n,d)
   if not shift then
     if n==1 then
-      if A.recording then params:delta("rec_level",d) else params:delta("master",d) end
+      if A.recording then params:delta("atmos_rec_level",d) else params:delta("atmos_master",d) end
     elseif n==2 then
-      params:delta("tone",d)
+      params:delta("atmos_tone",d)
     elseif n==3 then
-      params:delta("movement",d)
+      params:delta("atmos_movement",d)
     end
   else
     if n==1 then
-      params:delta("wash",d)
+      params:delta("atmos_wash",d)
     elseif n==2 then
-      params:delta("harmony",d)
+      params:delta("atmos_harmony",d)
       msg(Harmony.sets[A.p.harmony].name)
     elseif n==3 then
-      params:delta("root",d)
+      params:delta("atmos_root",d)
       msg("key "..MusicUtil.note_num_to_name(A.p.root,false))
     end
   end

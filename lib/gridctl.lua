@@ -123,22 +123,22 @@ local function global_key(x,z)
   elseif x==9 then
     Smear.scramble(A)
   elseif x==10 then
-    params:set("wander",(params:get("wander")+1)%4)
+    params:set("atmos_wander",(params:get("atmos_wander")+1)%4)
   elseif x==12 then
     Outs.bounce_toggle(A)
   elseif x==14 then
-    params:set("sync",params:get("sync")==2 and 1 or 2)
+    params:set("atmos_sync",params:get("atmos_sync")==2 and 1 or 2)
   end
 end
 
 local function fader_key(x,z)
   if z==0 then return end
   if x<=6 then
-    params:set("tone",G.TONE[x])
+    params:set("atmos_tone",G.TONE[x])
   elseif x>=8 and x<=12 then
-    params:set("movement",G.MOVE[x-7])
+    params:set("atmos_movement",G.MOVE[x-7])
   elseif x>=13 then
-    params:set("wash",G.WASH[x-12])
+    params:set("atmos_wash",G.WASH[x-12])
   end
 end
 
