@@ -9,11 +9,11 @@ Atmos grew out of [barcode](https://github.com/schollz/barcode) by schollz. It k
 - norns
 - audio in (piano, synth, anything)
 - monome grid 128 (16x8). Recommended. Everything core also works from norns keys and params.
-- optional: crow, Just Friends, a MIDI clock source (e.g. Maschine+)
+- optional: crow, Just Friends, a MIDI keyboard (notes for the hub), a MIDI clock source (e.g. Maschine+)
 
 ## install
 
-In maiden: `;install https://github.com/jacbyrn/atmos`
+Download the zip, unzip, rename the folder to `atmos`, and drag it into `dust/code/` on norns (Finder > Go > Connect to Server > `smb://norns.local`). Or in maiden: `;install https://github.com/jacbyrn/atmos`
 
 ## quick start
 
@@ -34,7 +34,7 @@ v3    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
 v4    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
 v5    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
 v6    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
-row7 REC UND CLR  . BfA BfB .  FRZ SCR WND .  BNC  . SYN  . ALT
+row7 REC UND CLR HUB BfA BfB .  FRZ SCR WND .  BNC  . SYN  . ALT
 row8 [------ tone ------]  .  [--- movement ---] [--- wash ---]
 ```
 
@@ -53,6 +53,7 @@ row8 [------ tone ------]  .  [--- movement ---] [--- wash ---]
 - **1 REC**: one-touch record. Blinks while recording.
 - **2 UNDO**: undo the last recording.
 - **3 CLEAR**: double tap to clear the current buffer.
+- **4 HUB**: flip rows 1-6 to the Hub page (see below). Rows 7-8 stay put.
 - **5 / 6**: buffer A / B. Two separate recordings to flip between.
 - **8 FREEZE**: stop all movement where it is.
 - **9 SCRAMBLE**: reroll every LFO. Same recording, new take.
@@ -98,6 +99,49 @@ In params > crow + just friends:
 
 - **crow out 1-4**: send voice levels, pans, overall level, tone or voice 1's pitch out as CV. Range and slew are adjustable. Try voice levels into QPAS or Maths.
 - **just friends**: when on, JF plays each voice's interval as it moves (over ii), and strikes a chord when a recording finishes. Tuned to **key**.
+
+## hub: atmos plays your modular
+
+One REC press captures two things: the audio (smeared by the six voices, as always) and the **notes** you played. Notes come from MIDI (e.g. the MOX8) or, for single lines, from pitch tracking the audio input.
+
+**Phrase smear.** Just Friends and crow each follow one or more smear voices. They play whatever part of the phrase that voice is scanning, at its speed, direction and interval. A voice at -24 plays your phrase two octaves down at a quarter speed; a reversed voice plays it backwards; a pinned loop repeats its slice. The modular becomes extra smear voices, always in step with the audio.
+
+**Weather** blends from the exact phrase (0) toward the key and harmony set (1). Turned up, notes get swapped for chord tones at random, and voices that shift interval strike chord tones of their own.
+
+**Echo** mode doubles what you play live instead, shifted by octave and delayed by beats. **Both** layers echo and smear.
+
+### hub grid page (row 7 key 4)
+
+```
+      1   2   3  4  5  6  7  8   9  10 11 12 13 14 15 16
+jf    ON MODE [follows v1-v6]    .  [--- octave -3..+3 ---]
+crow  ON MODE [follows v1-v6]    .  [--- octave -3..+3 ---]
+row3  [------ weather ------]
+row4  Q-  16  8   4  .  MIDI PCH .   .  .  .  .  .  .  . OFF
+row5
+row6  [------- phrase + playheads -------]  .  .  .  IN
+row7/8  unchanged
+```
+
+- **ON**: destination on/off. **MODE** cycles smear (dim), echo (mid), both (bright).
+- **Follows**: toggle any number of voices. JF is polyphonic, so following several voices gives a smeared chord.
+- **Octave**: col 13 is unshifted.
+- **Q**: quantize notes to off, 1/16, 1/8 or 1/4 of the clock. Great for trap grooves.
+- **MIDI / PCH**: where notes come from. **OFF**: all notes off.
+- **Row 6** shows where the recorded notes sit in the buffer, with each followed voice's playhead. Key 16 blinks when notes arrive.
+
+### hub params (params > hub)
+
+notes from, midi in port and channel, pitch gate, weather; per destination: on, mode, follows voice 1-6, octave, pitch (voice interval or as played), echo delay; then quantize, dynamics (how much voice level shapes velocity), crow cv outs (3+4 by default, so crow 1+2 stay free for the CV sources above), crow gate level and glide.
+
+When JF is a hub destination, the older "JF plays each voice's interval" behaviour steps aside.
+
+### wiring
+
+- **Notes in:** a USB-MIDI interface on norns, with the MOX8's 5-pin MIDI OUT into it. Set **midi in** to that port.
+- **Clock:** Maschine+ 5-pin MIDI OUT into the same interface (its USB port can't talk to norns in standalone). Set PARAMETERS > CLOCK > source to midi.
+- **Just Friends:** crow ii to JF. **crow cv:** out 3 = pitch (V/oct), out 4 = gate.
+- Matriarch and Muse stay yours to play live.
 
 ## bounce
 

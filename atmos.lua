@@ -1,4 +1,4 @@
--- atmos v0.1.0
+-- atmos v0.2.0 (hub)
 -- melt anything into weather
 --
 -- six voices smear one buffer
@@ -8,6 +8,8 @@
 --
 -- grid is the main surface.
 -- see README for the map.
+--
+-- grid row 7 key 4: hub page
 --
 -- K1 hold: shift
 -- K2 freeze   K3 record
@@ -23,6 +25,7 @@ local Harmony=include("lib/harmony")
 local Smear=include("lib/smear")
 local Outs=include("lib/outs")
 local Grid=include("lib/gridctl")
+local Hub=include("lib/hub")
 
 local TICK=1/10
 local FPS=15
@@ -65,11 +68,12 @@ function A.stop_rec()
 end
 
 function A.undo()
-  if Smear.undo(A) then msg("undo") end
+  if Smear.undo(A) then Hub.on_undo() msg("undo") end
 end
 
 function A.clear()
   Smear.clear(A)
+  Hub.on_clear()
   msg("cleared "..(A.buffer==1 and "A" or "B"))
 end
 
@@ -79,7 +83,12 @@ function A.set_buffer(b)
   msg("buffer "..(b==1 and "A" or "B"))
 end
 
+A.on_record_start=function()
+  Hub.on_rec_start()
+end
+
 A.on_record_done=function()
+  Hub.on_rec_stop()
   Outs.jf_chord(A)
 end
 
@@ -184,10 +193,13 @@ function init()
     movement=1,sync=false,glide=1,level_slew=1,rec_level=1,overdub=1,
     crow_src={1,1,1,1},crow_range=5,crow_slew=0.1,jf=false,jf_level=3}
   add_params()
+  Hub.add_params(A)
+  A.hub_api=Hub
   Smear.init(A)
   Outs.init(A)
+  Hub.init(A)
   params:bang()
-  Grid.init(A,Smear,Outs)
+  Grid.init(A,Smear,Outs,Hub)
   A.ready=true
   set_wash(A.p.wash)
 
@@ -209,6 +221,7 @@ end
 
 function cleanup()
   if A.bouncing then Outs.bounce_stop(A) end
+  Hub.cleanup()
   softcut.poll_stop_phase()
 end
 
@@ -282,6 +295,7 @@ function redraw()
   screen.text(A.buffer==1 and "A" or "B")
   local right=MusicUtil.note_num_to_name(A.p.root,false).." "..Harmony.sets[A.p.harmony].name
   if A.p.sync then right="sync "..right end
+  if A.p.hub and (A.p.hub[1].on or A.p.hub[2].on) then right="hub "..right end
   if A.freeze then right="frz "..right end
   screen.move(X1,7)
   screen.text_right(right)

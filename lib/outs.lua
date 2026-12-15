@@ -51,7 +51,8 @@ end
 
 function Outs.jf_mode(A)
   if crow and crow.ii and crow.ii.jf then
-    crow.ii.jf.mode(A.p.jf and 1 or 0)
+    local hub=A.hub_api and A.hub_api.owns_jf()
+    crow.ii.jf.mode((A.p.jf or hub) and 1 or 0)
   end
 end
 
@@ -61,6 +62,7 @@ function Outs.tick(A)
   for o=1,4 do
     local s=A.p.crow_src[o]
     local v=src_value(A,s)
+    if A.hub_api and A.hub_api.owns_crow(o) then v=nil end
     if v~=nil then
       v=util.round(v,0.005)
       if A.crow_last[o]~=v then
@@ -71,7 +73,8 @@ function Outs.tick(A)
     end
   end
   -- just friends plays a voice's interval whenever it changes
-  if A.p.jf and crow.ii and crow.ii.jf and not A.recording then
+  local hub_jf=A.hub_api and A.hub_api.owns_jf()
+  if A.p.jf and not hub_jf and crow.ii and crow.ii.jf and not A.recording then
     for i=1,6 do
       local v=A.voice[i]
       local semi=v.semi_calc
@@ -91,6 +94,7 @@ end
 
 -- strike one jf note per voice (used when a recording finishes)
 function Outs.jf_chord(A)
+  if A.hub_api and A.hub_api.owns_jf() then return end
   if not (A.p.jf and crow and crow.ii and crow.ii.jf) then return end
   for i=1,6 do
     local v=A.voice[i]
