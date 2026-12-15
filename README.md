@@ -1,59 +1,113 @@
-# barcode
+# atmos
 
-![barcode](https://user-images.githubusercontent.com/6550035/89963709-3031cb80-dbfd-11ea-8aa2-486e7f2e10bf.gif)
+Melt anything into weather. A norns script for dark, tuned, drifting textures from whatever you play into the audio input. Built for piano and synths, played from a monome grid.
 
-this is `barcode` - my second patch for [norns](https://monome.org/docs/norns/). `barcode` replays a buffer six times, at different levels & pans & rates & positions, modulated by lfos on every parameter.
-
-## demo
-
-<p align="center"><a href="https://www.instagram.com/p/CDxUwsSh7oP/?utm_source=ig_web_button_share_sheet"><img src="https://user-images.githubusercontent.com/6550035/89964863-1f368980-dc00-11ea-87f4-ea58cf29d40d.png" alt="Demo of playing" width=80%></a></p>
+Atmos grew out of [barcode](https://github.com/schollz/barcode) by schollz. It keeps barcode's core: one recording, six voices replaying it at different levels, pans, speeds, directions and loop points, each moved by its own slow LFO. On top of that it adds grid control, tuned intervals, darker tone, clock sync, crow and Just Friends outputs, and WAV bounce.
 
 ## requirements
 
 - norns
-- line-in
+- audio in (piano, synth, anything)
+- monome grid 128 (16x8). Recommended. Everything core also works from norns keys and params.
+- optional: crow, Just Friends, a MIDI clock source (e.g. Maschine+)
 
-## documentation
+## install
 
-- hold K1 to shift
-- K2 to pauses LFOs
-- K3 starts recording
-- any key stops recording
-- shift+K2 switches buffer
-- shift+K3 undoes then clears
-- E1 changes output/rec levels
-- E2 dials through parameters
-- E3 adjusts current parameter
-- shift+E3 adjusts freq of lfo
+In maiden: `;install https://github.com/jacbyrn/atmos`
 
-after recording finishes, the corresponding buffer will be played on six different voices. 
+## quick start
 
-each voice has six parameters: level, pan, rate, reverse, start point, and end point. each of these parameters is modulated by a randomly initialized lfo (that's 36 lfos!). at this point, the lfos cannot be modulated except by changing the code.
+1. Press **REC** (grid row 7, key 1) or K3.
+2. Play.
+3. Press REC again. The six voices start smearing what you played right away.
+4. Shape it on the grid.
 
-in the ui, the parameters of the voices are represented as six groups of five lines. each group of lines corresponds to one voice. the order of the five lines corresponds to the parameters:
+Recording layers onto what's already in the buffer (overdub is on by default, like barcode). Double tap **CLEAR** to start fresh.
 
-1. level (L)
-2. pan (P)
-3. rate (R)
-4. direction (D)
-5. tape start/end points (T)
+## grid (16x8)
 
-you can bias the modulation for any parameter using E2 to move the corresponding line (a parameter for a voice) and then adjusting with E3. shift+E3 adjusts the frequency of the lfo for that parameter.
+```
+      1  2  3  4  5  6  7  8  9 10 11 12 | 13 14 15 16
+v1    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+v2    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+v3    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+v4    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+v5    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+v6    .  .  .  .  .  .  .  .  .  .  .  . |  -  +  D  M
+row7 REC UND CLR  . BfA BfB .  FRZ SCR WND .  BNC  . SYN  . ALT
+row8 [------ tone ------]  .  [--- movement ---] [--- wash ---]
+```
 
-the line at the very top is for the overall level, which can be adjusted with E1. during recording, E1 adjusts the recording level.
+**Voice rows (1-6)**, one per voice
 
-## my other patches
+- **Cols 1-12** show the buffer. The bright key is the playhead (brighter = louder). The dim keys are the current loop.
+  - Hold one key and press another: **pin** the loop between them. The loop stops drifting and holds still.
+  - Tap one key: **free** the voice. Its loop goes back to drifting, starting from that spot.
+  - ALT + tap: pin a tiny one-step loop there, for stutters.
+- **13 / 14**: move the voice's interval down / up through the current harmony set.
+- **15**: direction. Dim = auto (drifts like barcode), mid = forward, bright = reverse.
+- **16**: mute. It glows with the voice's level. ALT + 16 solos that voice, and again unsolos.
 
-- [blndr](https://github.com/schollz/blndr): a quantized delay for monomes norns with time morphing
-- [oooooo](https://github.com/schollz/oooooo): 6 x digital tape loops.
-- [clcks](https://github.com/schollz/clcks): a tempo-locked repeater for monome norns
+**Row 7**
 
+- **1 REC**: one-touch record. Blinks while recording.
+- **2 UNDO**: undo the last recording.
+- **3 CLEAR**: double tap to clear the current buffer.
+- **5 / 6**: buffer A / B. Two separate recordings to flip between.
+- **8 FREEZE**: stop all movement where it is.
+- **9 SCRAMBLE**: reroll every LFO. Same recording, new take.
+- **10 WANDER**: pitch wander depth 0-3. Voices drift through the harmony set.
+- **12 BOUNCE**: record norns' output to a WAV. Press again to stop.
+- **14 SYNC**: lock movement to the norns clock.
+- **16 ALT**: hold for the alt actions above.
 
-## thanks
+**Row 8**: faders
 
-this would not have been possible without the stellar [softcut tutorial](https://monome.org/docs/norns/softcut/) and inspiration from [cranes](https://llllllll.co/t/cranes). 
+- **1-6 tone**: 250 Hz to fully open. The dark knob.
+- **8-12 movement**: how fast everything drifts, 0.25x to 4x.
+- **13-16 wash**: reverb send, off to heavy.
+
+## norns controls
+
+- K1 hold: shift
+- K2: freeze. K3: record (K3 again stops)
+- shift + K2: switch buffer A/B
+- shift + K3: undo, then clear
+- E1: level (rec level while recording)
+- E2: tone. E3: movement
+- shift + E1: wash. shift + E2: harmony. shift + E3: key
+
+## harmony
+
+Each voice plays the recording at a speed tuned to an interval in the current set:
+
+- **octaves**: classic barcode (1/8x to 4x)
+- **fifths**, **minor**, **minor9** (default), **phrygian**, **sus**, **drone**
+
+**Key** sets the root note. It's used to name bounces and to tune Just Friends. Atmos doesn't detect what you played, so set it to the key you're in.
+
+Tape warp (params) adds a slow wow to every voice, in cents. Tone drift lets each voice's lowpass wander around the tone setting.
+
+## clock sync
+
+With SYNC on, movement follows the norns clock, so textures breathe with your beat, and pinned loops snap to 16th notes. To lock to Maschine+, send MIDI clock from it and set norns PARAMETERS > CLOCK > source to midi.
+
+## crow + just friends
+
+In params > crow + just friends:
+
+- **crow out 1-4**: send voice levels, pans, overall level, tone or voice 1's pitch out as CV. Range and slew are adjustable. Try voice levels into QPAS or Maths.
+- **just friends**: when on, JF plays each voice's interval as it moves (over ii), and strikes a chord when a recording finishes. Tuned to **key**.
+
+## bounce
+
+BOUNCE records norns' main output to `audio/atmos/`, named like
+`atmos_120bpm_C-minor9_261214-231500.wav`. Ready for a sample pack.
+
+## credits
+
+Core voice engine and LFO design from [barcode](https://github.com/schollz/barcode) by schollz (MIT). Thanks to the softcut docs and [cranes](https://llllllll.co/t/cranes).
 
 ## license
 
 MIT
-
