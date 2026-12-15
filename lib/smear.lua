@@ -283,6 +283,7 @@ end
 
 function Smear.start_rec(A)
   if A.recording then return end
+  if A.on_record_start then A.on_record_start() end
   A.undoed=false
   softcut.buffer_copy_mono(A.buffer,A.buffer,0,UNDO_AT,MAX_LEN,0,0,0)
   A.recording=true
